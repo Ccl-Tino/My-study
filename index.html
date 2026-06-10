@@ -1,0 +1,406 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="theme-color" content="#1D9E75">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="英语练习">
+<meta name="description" content="每日跟读、单词卡、收藏夹，随时随地学英语">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" type="image/png" sizes="32x32" href="favicon.ico">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@2.44.0/tabler-icons.min.css">
+<title>每日英语练习</title>
+<style>
+  :root {
+    --bg: #ffffff; --bg2: #f5f5f2; --bg3: #eeede8;
+    --text: #1a1a18; --text2: #6b6b67; --text3: #a0a09c;
+    --border: rgba(0,0,0,0.12); --border2: rgba(0,0,0,0.22);
+    --green-bg: #EAF3DE; --green-text: #3B6D11; --green-bd: #97C459;
+    --red-bg: #FCEBEB; --red-text: #A32D2D; --red-bd: #F09595;
+    --teal: #1D9E75;
+    --voice-bg: #E1F5EE; --voice-text: #0F6E56;
+    --manual-bg: #E6F1FB; --manual-text: #185FA5;
+    --r: 8px; --rl: 12px;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #1e1e1c; --bg2: #2a2a27; --bg3: #333330;
+      --text: #f0efe8; --text2: #a0a09a; --text3: #6b6b65;
+      --border: rgba(255,255,255,0.1); --border2: rgba(255,255,255,0.2);
+      --green-bg: #173404; --green-text: #C0DD97; --green-bd: #3B6D11;
+      --red-bg: #501313; --red-text: #F7C1C1; --red-bd: #A32D2D;
+      --teal: #5DCAA5;
+      --voice-bg: #04342C; --voice-text: #9FE1CB;
+      --manual-bg: #042C53; --manual-text: #B5D4F4;
+    }
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+  html, body { height: 100%; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Hiragino Sans GB', sans-serif;
+    background: var(--bg3); color: var(--text);
+    overscroll-behavior: none;
+  }
+  .app {
+    max-width: 430px; margin: 0 auto;
+    background: var(--bg); min-height: 100vh;
+    display: flex; flex-direction: column;
+  }
+  /* Header */
+  .header { padding: env(safe-area-inset-top, 0) 1.25rem 0; padding-top: max(env(safe-area-inset-top), 16px); }
+  .header-inner { padding-bottom: 0.75rem; border-bottom: 0.5px solid var(--border); }
+  .header-top { display: flex; align-items: center; justify-content: space-between; margin-bottom: 0.75rem; }
+  .app-title { font-size: 20px; font-weight: 600; letter-spacing: -0.3px; }
+  .today-date { font-size: 12px; color: var(--text2); }
+  .progress-bar { height: 4px; background: var(--bg2); border-radius: 2px; overflow: hidden; }
+  .progress-fill { height: 100%; background: var(--teal); border-radius: 2px; transition: width 0.4s ease; }
+  .progress-label { font-size: 11px; color: var(--text3); margin-top: 5px; }
+  /* Tabs */
+  .tab-bar { display: flex; border-bottom: 0.5px solid var(--border); padding: 0 1.25rem; background: var(--bg); position: sticky; top: 0; z-index: 10; }
+  .tab { flex: 1; padding: 10px 4px; font-size: 13px; text-align: center; cursor: pointer; color: var(--text2); border: none; border-bottom: 2px solid transparent; background: none; font-family: inherit; transition: all 0.2s; }
+  .tab.active { color: var(--text); border-bottom: 2px solid var(--text); font-weight: 500; }
+  /* Panels */
+  .panel { display: none; padding: 1.25rem; flex: 1; }
+  .panel.active { display: block; }
+  .section-label { font-size: 11px; text-transform: uppercase; letter-spacing: 0.08em; color: var(--text3); margin-bottom: 10px; }
+  .card { background: var(--bg); border: 0.5px solid var(--border); border-radius: var(--rl); padding: 1rem 1.25rem; margin-bottom: 12px; }
+  /* Shadow */
+  .sentence-en { font-size: 15px; font-weight: 500; line-height: 1.5; }
+  .sentence-zh { font-size: 13px; color: var(--text2); margin-top: 3px; }
+  .play-btn { display: inline-flex; align-items: center; gap: 6px; margin-top: 8px; padding: 6px 12px; font-size: 12px; border: 0.5px solid var(--border2); border-radius: var(--r); cursor: pointer; background: var(--bg2); color: var(--text); font-family: inherit; }
+  .shadow-input { width: 100%; margin-top: 10px; padding: 8px 10px; font-size: 14px; border: 0.5px solid var(--border); border-radius: var(--r); background: var(--bg2); color: var(--text); resize: none; font-family: inherit; }
+  .shadow-input:focus { outline: none; border-color: var(--border2); }
+  .check-btn { margin-top: 8px; width: 100%; padding: 9px; font-size: 13px; font-weight: 500; border: 0.5px solid var(--border2); border-radius: var(--r); cursor: pointer; background: var(--bg); color: var(--text); font-family: inherit; }
+  .feedback { margin-top: 8px; font-size: 13px; padding: 8px 10px; border-radius: var(--r); }
+  .feedback.correct { background: var(--green-bg); color: var(--green-text); }
+  .feedback.wrong { background: var(--red-bg); color: var(--red-text); }
+  /* Flashcard */
+  .flashcard-wrap { perspective: 800px; margin-bottom: 16px; }
+  .flashcard { width: 100%; height: 175px; position: relative; transform-style: preserve-3d; transition: transform 0.4s; cursor: pointer; }
+  .flashcard.flipped { transform: rotateY(180deg); }
+  .fc-face { position: absolute; width: 100%; height: 100%; backface-visibility: hidden; border: 0.5px solid var(--border); border-radius: var(--rl); display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 1.25rem; background: var(--bg); }
+  .fc-back { transform: rotateY(180deg); }
+  .fc-word { font-size: 32px; font-weight: 600; letter-spacing: -0.5px; }
+  .fc-phonetic { font-size: 13px; color: var(--text2); margin-top: 4px; }
+  .fc-meaning { font-size: 18px; font-weight: 500; text-align: center; }
+  .fc-example { font-size: 12px; color: var(--text2); margin-top: 8px; text-align: center; line-height: 1.6; white-space: pre-line; }
+  .fc-nav { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; }
+  .fc-nav button { padding: 8px 18px; font-size: 13px; border: 0.5px solid var(--border2); border-radius: var(--r); cursor: pointer; background: var(--bg); color: var(--text); font-family: inherit; }
+  .fc-counter { font-size: 13px; color: var(--text2); }
+  .know-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .know-btn { padding: 10px; font-size: 13px; border-radius: var(--r); cursor: pointer; border: 0.5px solid var(--border2); font-family: inherit; }
+  .know-btn.yes { background: var(--green-bg); color: var(--green-text); border-color: var(--green-bd); }
+  .know-btn.no { background: var(--red-bg); color: var(--red-text); border-color: var(--red-bd); }
+  .fc-status { font-size: 12px; color: var(--text3); text-align: center; margin-top: 10px; }
+  /* Favorites */
+  .voice-area { border: 0.5px solid var(--border); border-radius: var(--rl); padding: 1rem; margin-bottom: 12px; background: var(--bg2); }
+  .lang-toggle { display: flex; gap: 6px; margin-bottom: 10px; }
+  .lang-btn { flex: 1; padding: 7px; font-size: 12px; border: 0.5px solid var(--border2); border-radius: var(--r); cursor: pointer; background: var(--bg); color: var(--text2); font-family: inherit; transition: all 0.15s; }
+  .lang-btn.active { color: var(--text); font-weight: 500; }
+  .voice-row { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; }
+  .mic-btn { width: 52px; height: 52px; border-radius: 50%; border: 0.5px solid var(--border2); background: var(--bg); cursor: pointer; display: flex; align-items: center; justify-content: center; font-size: 22px; flex-shrink: 0; transition: all 0.2s; color: var(--text); }
+  .mic-btn.recording { background: var(--red-bg); border-color: var(--red-bd); animation: pulse 1s infinite; }
+  .mic-btn.recording i { color: var(--red-text); }
+  @keyframes pulse { 0%,100%{transform:scale(1)} 50%{transform:scale(1.08)} }
+  .voice-status { font-size: 13px; color: var(--text2); flex: 1; line-height: 1.4; }
+  .voice-result { font-size: 14px; color: var(--text); padding: 8px 10px; border: 0.5px solid var(--border); border-radius: var(--r); background: var(--bg); min-height: 42px; margin-bottom: 8px; outline: none; line-height: 1.5; }
+  .voice-result:empty::before { content: attr(data-placeholder); color: var(--text3); }
+  .save-btn { width: 100%; padding: 9px; font-size: 13px; border: 0.5px solid var(--border2); border-radius: var(--r); cursor: pointer; background: var(--bg); color: var(--text); font-family: inherit; }
+  .divider { font-size: 11px; color: var(--text3); text-align: center; margin: 12px 0; display: flex; align-items: center; gap: 8px; }
+  .divider::before,.divider::after { content:''; flex:1; height:0.5px; background:var(--border); }
+  .add-input { width: 100%; padding: 8px 10px; font-size: 13px; border: 0.5px solid var(--border); border-radius: var(--r); background: var(--bg2); color: var(--text); margin-bottom: 8px; font-family: inherit; }
+  .add-input:focus { outline: none; border-color: var(--border2); }
+  .add-btn { width: 100%; padding: 9px; font-size: 13px; border: 0.5px solid var(--border2); border-radius: var(--r); cursor: pointer; background: var(--bg); color: var(--text); font-family: inherit; }
+  .fav-en { font-size: 14px; font-weight: 500; cursor: pointer; line-height: 1.4; }
+  .fav-zh { font-size: 12px; color: var(--text2); margin-top: 2px; }
+  .fav-del { margin-left: auto; padding: 4px 6px; color: var(--text3); cursor: pointer; border: none; background: none; flex-shrink: 0; font-size: 16px; }
+  .tag { display: inline-block; font-size: 10px; padding: 2px 7px; border-radius: 99px; margin-top: 4px; }
+  .tag-voice { background: var(--voice-bg); color: var(--voice-text); }
+  .tag-text { background: var(--manual-bg); color: var(--manual-text); }
+  .fav-empty { font-size: 12px; color: var(--text3); text-align: center; padding: 2rem 0; }
+  .section-row { display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; }
+  /* Install banner */
+  .install-banner { display: none; margin: 0 1.25rem 12px; padding: 10px 14px; background: var(--voice-bg); border: 0.5px solid var(--green-bd); border-radius: var(--r); font-size: 13px; color: var(--voice-text); align-items: center; gap: 10px; }
+  .install-banner.show { display: flex; }
+  .install-banner button { padding: 5px 10px; font-size: 12px; border: 0.5px solid var(--green-bd); border-radius: var(--r); cursor: pointer; background: var(--bg); color: var(--voice-text); font-family: inherit; margin-left: auto; white-space: nowrap; }
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="header">
+    <div class="header-inner">
+      <div class="header-top">
+        <span class="app-title">📖 每日英语练习</span>
+        <span class="today-date" id="today-date"></span>
+      </div>
+      <div class="progress-bar"><div class="progress-fill" id="progress-fill" style="width:0%"></div></div>
+      <div class="progress-label" id="progress-label">今日进度：0 / 5</div>
+    </div>
+  </div>
+
+  <div class="install-banner" id="install-banner">
+    <span>📲 添加到主屏幕，随时学习</span>
+    <button id="install-btn" onclick="installApp()">添加</button>
+  </div>
+
+  <div class="tab-bar">
+    <button class="tab active" onclick="switchTab('shadow')"><i class="ti ti-microphone"></i> 跟读</button>
+    <button class="tab" onclick="switchTab('flash')"><i class="ti ti-cards"></i> 单词卡</button>
+    <button class="tab" onclick="switchTab('fav')"><i class="ti ti-bookmark"></i> 收藏夹</button>
+  </div>
+
+  <!-- SHADOW -->
+  <div class="panel active" id="panel-shadow">
+    <p class="section-label">今日跟读句子</p>
+    <div id="shadow-list"></div>
+  </div>
+
+  <!-- FLASH -->
+  <div class="panel" id="panel-flash">
+    <p class="section-label">点击卡片查看释义</p>
+    <div class="flashcard-wrap">
+      <div class="flashcard" id="flashcard" onclick="flipCard()">
+        <div class="fc-face">
+          <div class="fc-word" id="fc-word"></div>
+          <div class="fc-phonetic" id="fc-phonetic"></div>
+          <div style="font-size:11px;color:var(--text3);margin-top:16px">点击翻面</div>
+        </div>
+        <div class="fc-face fc-back">
+          <div class="fc-meaning" id="fc-meaning"></div>
+          <div class="fc-example" id="fc-example"></div>
+        </div>
+      </div>
+    </div>
+    <div class="fc-nav">
+      <button onclick="prevCard()"><i class="ti ti-arrow-left"></i> 上一个</button>
+      <span class="fc-counter" id="fc-counter"></span>
+      <button onclick="nextCard()">下一个 <i class="ti ti-arrow-right"></i></button>
+    </div>
+    <div class="know-row">
+      <button class="know-btn no" onclick="markCard(false)"><i class="ti ti-x"></i> 还不会</button>
+      <button class="know-btn yes" onclick="markCard(true)"><i class="ti ti-check"></i> 我会了</button>
+    </div>
+    <div class="fc-status" id="fc-status"></div>
+  </div>
+
+  <!-- FAVORITES -->
+  <div class="panel" id="panel-fav">
+    <p class="section-label">语音添加</p>
+    <div class="voice-area">
+      <div class="lang-toggle">
+        <button class="lang-btn active" id="lang-en" onclick="setLang('en-US')"><i class="ti ti-letter-a"></i> 说英文</button>
+        <button class="lang-btn" id="lang-zh" onclick="setLang('zh-CN')"><i class="ti ti-text-recognition"></i> 说中文</button>
+      </div>
+      <div class="voice-row">
+        <button class="mic-btn" id="mic-btn" onclick="toggleRecording()" aria-label="开始录音">
+          <i class="ti ti-microphone"></i>
+        </button>
+        <span class="voice-status" id="voice-status">按下麦克风开始说话</span>
+      </div>
+      <div class="voice-result" id="voice-result" contenteditable="true" spellcheck="false" data-placeholder="识别结果显示在这里（可编辑）"></div>
+      <button class="save-btn" onclick="saveVoiceFav()"><i class="ti ti-bookmark-plus"></i> 保存到收藏夹</button>
+    </div>
+
+    <div class="divider">或手动输入</div>
+    <div style="margin-bottom:16px">
+      <input class="add-input" id="fav-en-input" placeholder="英文句子或单词..." />
+      <input class="add-input" id="fav-zh-input" placeholder="中文意思（可选）..." />
+      <button class="add-btn" onclick="addManualFav()"><i class="ti ti-plus"></i> 手动添加</button>
+    </div>
+
+    <div class="section-row">
+      <p class="section-label" style="margin:0">已收藏（<span id="fav-count">0</span>）</p>
+    </div>
+    <div id="fav-list"></div>
+    <div class="fav-empty" id="fav-empty">还没有收藏，快添加第一句话吧！</div>
+  </div>
+</div>
+
+<script>
+const sentences = [
+  { en: "How are you doing today?", zh: "你今天怎么样？" },
+  { en: "Can I have a glass of water, please?", zh: "请给我一杯水好吗？" },
+  { en: "I don't understand. Can you say that again?", zh: "我听不懂，你能再说一遍吗？" },
+  { en: "What time does it start?", zh: "什么时候开始？" },
+  { en: "I'm looking for the subway station.", zh: "我在找地铁站。" },
+];
+const words = [
+  { word: "apple", phonetic: "/ˈæpəl/", meaning: "苹果", example: "I eat an apple every day.\n我每天吃一个苹果。" },
+  { word: "busy", phonetic: "/ˈbɪzi/", meaning: "忙碌的", example: "I'm very busy this week.\n我这周很忙。" },
+  { word: "weather", phonetic: "/ˈwɛðər/", meaning: "天气", example: "The weather is nice today.\n今天天气很好。" },
+  { word: "hungry", phonetic: "/ˈhʌŋɡri/", meaning: "饿的", example: "I'm hungry. Let's eat!\n我饿了，我们去吃吧！" },
+  { word: "together", phonetic: "/təˈɡɛðər/", meaning: "一起", example: "Let's go together.\n我们一起走吧。" },
+  { word: "morning", phonetic: "/ˈmɔːrnɪŋ/", meaning: "早晨", example: "Good morning!\n早上好！" },
+  { word: "thank you", phonetic: "/ˈθæŋk juː/", meaning: "谢谢", example: "Thank you for your help.\n谢谢你的帮助。" },
+  { word: "sorry", phonetic: "/ˈsɒri/", meaning: "对不起", example: "I'm sorry, I was late.\n对不起，我迟到了。" },
+];
+
+let cardIndex=0, knownCount=0, totalProgress=0, maxProgress=5;
+let favList=[], recognition=null, isRecording=false, currentLang='en-US', pendingVoiceLang='en-US';
+let deferredPrompt=null;
+
+const d=new Date();
+document.getElementById('today-date').textContent=(d.getMonth()+1)+'月'+d.getDate()+'日';
+
+// PWA install
+window.addEventListener('beforeinstallprompt', e => {
+  e.preventDefault(); deferredPrompt=e;
+  document.getElementById('install-banner').classList.add('show');
+});
+window.addEventListener('appinstalled', () => {
+  document.getElementById('install-banner').classList.remove('show');
+});
+function installApp() {
+  if (deferredPrompt) { deferredPrompt.prompt(); deferredPrompt.userChoice.then(()=>{ deferredPrompt=null; document.getElementById('install-banner').classList.remove('show'); }); }
+}
+
+// Service worker
+if ('serviceWorker' in navigator) {
+  navigator.serviceWorker.register('./sw.js').catch(()=>{});
+}
+
+function updateProgress(n) {
+  totalProgress=Math.min(totalProgress+n,maxProgress);
+  document.getElementById('progress-fill').style.width=(totalProgress/maxProgress*100)+'%';
+  document.getElementById('progress-label').textContent='今日进度：'+totalProgress+' / '+maxProgress;
+}
+function switchTab(name) {
+  document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));
+  document.querySelectorAll('.panel').forEach(p=>p.classList.remove('active'));
+  const idx=['shadow','flash','fav'].indexOf(name);
+  document.querySelectorAll('.tab')[idx].classList.add('active');
+  document.getElementById('panel-'+name).classList.add('active');
+}
+function speak(text, lang) {
+  if(!('speechSynthesis' in window)) return;
+  speechSynthesis.cancel();
+  const u=new SpeechSynthesisUtterance(text);
+  u.lang=lang||'en-US'; u.rate=0.85;
+  speechSynthesis.speak(u);
+}
+function buildShadow() {
+  const list=document.getElementById('shadow-list');
+  sentences.forEach((s,i)=>{
+    const div=document.createElement('div');
+    div.className='card';
+    div.innerHTML=`
+      <div class="sentence-en">${s.en}</div>
+      <div class="sentence-zh">${s.zh}</div>
+      <button class="play-btn" onclick="speak('${s.en.replace(/'/g,"\\'")}','en-US')"><i class="ti ti-player-play"></i> 播放</button>
+      <textarea class="shadow-input" rows="2" placeholder="跟读后拼写试试..." id="si-${i}"></textarea>
+      <button class="check-btn" onclick="checkShadow(${i})">检查</button>
+      <div id="sfb-${i}"></div>`;
+    list.appendChild(div);
+  });
+}
+function checkShadow(i) {
+  const input=document.getElementById('si-'+i).value.trim().toLowerCase().replace(/[?.!,]/g,'');
+  const correct=sentences[i].en.toLowerCase().replace(/[?.!,]/g,'');
+  const fb=document.getElementById('sfb-'+i);
+  if(input===correct){fb.className='feedback correct';fb.textContent='完全正确！';updateProgress(1);}
+  else{fb.className='feedback wrong';fb.textContent='参考答案：'+sentences[i].en;}
+}
+function renderCard() {
+  const w=words[cardIndex];
+  document.getElementById('fc-word').textContent=w.word;
+  document.getElementById('fc-phonetic').textContent=w.phonetic;
+  document.getElementById('fc-meaning').textContent=w.meaning;
+  document.getElementById('fc-example').textContent=w.example;
+  document.getElementById('fc-counter').textContent=(cardIndex+1)+' / '+words.length;
+  document.getElementById('flashcard').classList.remove('flipped');
+  document.getElementById('fc-status').textContent='已掌握 '+knownCount+' 个单词';
+}
+function flipCard(){document.getElementById('flashcard').classList.toggle('flipped');speak(words[cardIndex].word);updateProgress(1);}
+function nextCard(){cardIndex=(cardIndex+1)%words.length;renderCard();}
+function prevCard(){cardIndex=(cardIndex-1+words.length)%words.length;renderCard();}
+function markCard(known){if(known){knownCount++;updateProgress(1);}nextCard();}
+function setLang(lang) {
+  currentLang=lang; pendingVoiceLang=lang;
+  document.getElementById('lang-en').classList.toggle('active',lang==='en-US');
+  document.getElementById('lang-zh').classList.toggle('active',lang==='zh-CN');
+  document.getElementById('voice-status').textContent=lang==='en-US'?'说英文，识别后可保存':'说中文，识别后可保存';
+}
+function toggleRecording() {
+  if(isRecording){stopRecording();return;}
+  if(!('webkitSpeechRecognition' in window)&&!('SpeechRecognition' in window)){
+    document.getElementById('voice-status').textContent='此浏览器不支持语音识别，请手动输入';return;
+  }
+  const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+  recognition=new SR();
+  recognition.lang=currentLang; recognition.continuous=false; recognition.interimResults=true;
+  recognition.onstart=()=>{
+    isRecording=true;
+    document.getElementById('mic-btn').classList.add('recording');
+    document.getElementById('voice-status').textContent='正在录音，说完后自动停止...';
+  };
+  recognition.onresult=e=>{
+    let final='',interim='';
+    for(let r of e.results){if(r.isFinal)final+=r[0].transcript;else interim+=r[0].transcript;}
+    document.getElementById('voice-result').textContent=final||interim;
+  };
+  recognition.onerror=e=>{
+    document.getElementById('voice-status').textContent=e.error==='not-allowed'?'请允许麦克风权限后重试':'识别出错：'+e.error;
+    stopRecording();
+  };
+  recognition.onend=()=>stopRecording();
+  recognition.start();
+}
+function stopRecording() {
+  isRecording=false;
+  if(recognition){try{recognition.stop();}catch(e){}}
+  document.getElementById('mic-btn').classList.remove('recording');
+  const text=document.getElementById('voice-result').textContent.trim();
+  document.getElementById('voice-status').textContent=text?'识别完成，确认后点保存':'按下麦克风开始说话';
+}
+function saveVoiceFav() {
+  const text=document.getElementById('voice-result').textContent.trim();
+  if(!text){document.getElementById('voice-status').textContent='请先录音或输入内容';return;}
+  const isEn=pendingVoiceLang==='en-US'||/[a-zA-Z]/.test(text);
+  favList.unshift({en:isEn?text:'',zh:isEn?'':text,source:'voice'});
+  document.getElementById('voice-result').textContent='';
+  document.getElementById('voice-status').textContent='已保存！继续录下一句';
+  renderFavs(); updateProgress(1);
+}
+function addManualFav() {
+  const en=document.getElementById('fav-en-input').value.trim();
+  const zh=document.getElementById('fav-zh-input').value.trim();
+  if(!en&&!zh) return;
+  favList.unshift({en,zh,source:'text'});
+  document.getElementById('fav-en-input').value='';
+  document.getElementById('fav-zh-input').value='';
+  renderFavs(); updateProgress(1);
+}
+function deleteFav(i){favList.splice(i,1);renderFavs();}
+function renderFavs() {
+  const list=document.getElementById('fav-list');
+  const empty=document.getElementById('fav-empty');
+  document.getElementById('fav-count').textContent=favList.length;
+  list.innerHTML='';
+  empty.style.display=favList.length===0?'block':'none';
+  favList.forEach((f,i)=>{
+    const div=document.createElement('div');
+    div.className='card';
+    const tag=f.source==='voice'
+      ?'<span class="tag tag-voice"><i class="ti ti-microphone" style="font-size:10px"></i> 语音</span>'
+      :'<span class="tag tag-text"><i class="ti ti-keyboard" style="font-size:10px"></i> 手动</span>';
+    div.innerHTML=`
+      <div style="display:flex;gap:10px;align-items:flex-start">
+        <div style="flex:1">
+          ${f.en?`<div class="fav-en">${f.en}</div>`:''}
+          ${f.zh?`<div class="fav-zh">${f.zh}</div>`:''}
+          ${tag}
+        </div>
+        <button class="fav-del" onclick="deleteFav(${i})" aria-label="删除"><i class="ti ti-trash"></i></button>
+      </div>`;
+    if(f.en) div.querySelector('.fav-en').addEventListener('click',()=>speak(f.en,'en-US'));
+    list.appendChild(div);
+  });
+}
+
+buildShadow(); renderCard(); renderFavs(); setLang('en-US');
+</script>
+</body>
+</html>
